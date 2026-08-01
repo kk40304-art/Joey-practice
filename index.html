@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ef6f61">
+  <title>Joey's Chinese Challenge</title>
+  <style>
+    :root {
+      --coral-900: #873c3c;
+      --coral-700: #cc554f;
+      --coral-600: #ed6a5f;
+      --coral-500: #ff7f73;
+      --coral-300: #ffb0a6;
+      --coral-200: #ffd0c8;
+      --cream: #fffaf3;
+      --ink: #382d2d;
+      --muted: #756767;
+      --green: #2f9e65;
+      --green-bg: #e7f8ef;
+      --red: #d33e4c;
+      --red-bg: #fff0f1;
+      --gold: #f5ba4d;
+      --shadow: 0 22px 60px rgba(98, 42, 42, .22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255,255,255,.30) 0 8%, transparent 8.2%),
+        radial-gradient(circle at 88% 15%, rgba(255,221,197,.34) 0 10%, transparent 10.2%),
+        radial-gradient(circle at 18% 88%, rgba(155,55,66,.18) 0 12%, transparent 12.2%),
+        linear-gradient(145deg, #f0665d 0%, #ff8d7e 48%, #ef6c73 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 280px;
+      height: 280px;
+      border: 28px solid rgba(255, 229, 218, .18);
+      border-radius: 42% 58% 63% 37% / 46% 35% 65% 54%;
+      transform: rotate(24deg);
+    }
+
+    body::before { left: -130px; top: 22%; }
+    body::after { right: -150px; bottom: 8%; transform: rotate(-18deg); }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(980px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 0 max(26px, env(safe-area-inset-bottom));
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: appear .28s ease-out; }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cover {
+      min-height: calc(100vh - 44px);
+      display: none;
+      place-items: center;
+    }
+
+    .cover.active { display: grid; }
+
+    .cover-card,
+    .game-card,
+    .result-card {
+      background: rgba(255, 250, 243, .97);
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .cover-card {
+      width: min(720px, 100%);
+      padding: clamp(30px, 7vw, 64px);
+      text-align: center;
+    }
+
+    .coral-mark {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 22px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 38px;
+      background: linear-gradient(145deg, var(--coral-500), var(--coral-700));
+      border-radius: 28px 44px 30px 48px;
+      transform: rotate(-4deg);
+      box-shadow: 0 14px 26px rgba(197, 76, 73, .28);
+    }
+
+    h1, h2, p { margin-top: 0; }
+
+    .cover h1 {
+      margin-bottom: 12px;
+      font-size: clamp(34px, 7vw, 58px);
+      line-height: 1.04;
+      letter-spacing: -.04em;
+    }
+
+    .cover-copy {
+      max-width: 520px;
+      margin: 0 auto 32px;
+      color: var(--muted);
+      font-size: clamp(16px, 2.5vw, 19px);
+      line-height: 1.65;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mode-button,
+    .primary-button,
+    .secondary-button,
+    .answer-option {
+      border: 0;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease,
+        background .16s ease;
+    }
+
+    .mode-button {
+      min-height: 116px;
+      padding: 20px;
+      color: var(--ink);
+      text-align: left;
+      background: white;
+      border: 2px solid var(--coral-200);
+      border-radius: 22px;
+    }
+
+    .mode-button:hover,
+    .mode-button:focus-visible {
+      transform: translateY(-3px);
+      border-color: var(--coral-500);
+      box-shadow: 0 12px 24px rgba(154, 63, 63, .12);
+      outline: none;
+    }
+
+    .mode-button strong { display: block; margin-bottom: 7px; font-size: 19px; }
+    .mode-button span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: white;
+    }
+
+    .stage-pill,
+    .score-pill {
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      background: rgba(105, 40, 43, .28);
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+
+    .progress-shell {
+      height: 10px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      background: rgba(108, 39, 42, .25);
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #fff0d5, #fff);
+      border-radius: inherit;
+      transition: width .3s ease;
+    }
+
+    .game-card {
+      min-height: 650px;
+      padding: clamp(22px, 5vw, 46px);
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--coral-700);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .question-title {
+      margin-bottom: 26px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.2;
+      letter-spacing: -.02em;
+    }
+
+    .hanzi-stack {
+      display: inline-flex;
+      min-width: 56px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+    }
+
+    .hanzi-stack .hanzi {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 1.18em;
+      font-weight: 800;
+      line-height: 1.14;
+    }
+
+    .hanzi-stack .pinyin {
+      margin-top: 5px;
+      color: var(--coral-700);
+      font-size: .68em;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: .01em;
+    }
+
+    .vocab-prompt {
+      min-height: 170px;
+      display: grid;
+      place-items: center;
+      margin: 12px 0 28px;
+      padding: 28px;
+      background: linear-gradient(145deg, #fff7ef, #ffe5dd);
+      border: 2px solid white;
+      border-radius: 28px;
+      box-shadow: inset 0 0 0 1px var(--coral-200);
+    }
+
+    .vocab-prompt .hanzi-stack .hanzi { font-size: clamp(44px, 9vw, 72px); }
+    .vocab-prompt .hanzi-stack .pinyin { font-size: clamp(16px, 3vw, 22px); }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .answer-option {
+      min-height: 72px;
+      padding: 16px 18px;
+      color: var(--ink);
+      font-weight: 750;
+      line-height: 1.3;
+      background: white;
+      border: 3px solid #eadbd4;
+      border-radius: 18px;
+    }
+
+    .answer-option:hover:not(:disabled),
+    .answer-option:focus-visible:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--coral-400, #f28d82);
+      outline: none;
+    }
+
+    .answer-option.correct {
+      color: #17623d;
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .answer-option.wrong {
+      color: #972633;
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .answer-option:disabled { cursor: default; opacity: 1; }
+
+    .feedback {
+      min-height: 58px;
+      margin-top: 20px;
+      padding: 0;
+      color: var(--muted);
+      font-weight: 750;
+      line-height: 1.45;
+    }
+
+    .feedback.visible {
+      padding: 15px 18px;
+      background: #fff7ef;
+      border-radius: 16px;
+    }
+
+    .feedback.good { color: #17623d; background: var(--green-bg); }
+    .feedback.bad { color: #972633; background: var(--red-bg); }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .primary-button,
+    .secondary-button {
+      min-height: 50px;
+      padding: 13px 22px;
+      font-weight: 850;
+      border-radius: 15px;
+    }
+
+    .primary-button {
+      color: white;
+      background: linear-gradient(145deg, var(--coral-600), var(--coral-700));
+      box-shadow: 0 10px 20px rgba(184, 77, 73, .22);
+    }
+
+    .primary-button:hover:not(:disabled),
+    .primary-button:focus-visible:not(:disabled) { transform: translateY(-2px); outline: none; }
+    .primary-button:disabled { cursor: not-allowed; opacity: .42; box-shadow: none; }
+
+    .secondary-button {
+      color: var(--coral-900);
+      background: #ffe5df;
+    }
+
+    .grammar-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .focus-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      background: #ffe7df;
+      border: 1px solid #ffc6bb;
+      border-radius: 15px;
+    }
+
+    .focus-chip .hanzi-stack { min-width: auto; }
+    .focus-chip .hanzi-stack .hanzi { font-size: 17px; }
+    .focus-chip .hanzi-stack .pinyin { font-size: 11px; }
+    .focus-meaning { color: var(--muted); font-size: 13px; font-weight: 750; }
+
+    .english-prompt {
+      margin-bottom: 22px;
+      padding: 20px 22px;
+      font-size: clamp(21px, 3.6vw, 30px);
+      font-weight: 850;
+      line-height: 1.32;
+      background: #fff7ef;
+      border-left: 6px solid var(--coral-500);
+      border-radius: 0 18px 18px 0;
+    }
+
+    .instruction {
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .drop-zone,
+    .tile-bank {
+      display: flex;
+      min-height: 112px;
+      align-content: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 20px;
+    }
+
+    .drop-zone {
+      position: relative;
+      margin-bottom: 16px;
+      background: #fffdf9;
+      border: 3px dashed #d9aaa2;
+      transition: border-color .18s ease, background .18s ease;
+    }
+
+    .drop-zone:empty::before {
+      content: "Build your answer here";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #aa8f8b;
+      font-size: 14px;
+      font-weight: 750;
+      pointer-events: none;
+    }
+
+    .drop-zone.correct-zone { background: var(--green-bg); border-color: var(--green); }
+    .drop-zone.wrong-zone { background: var(--red-bg); border-color: var(--red); }
+
+    .tile-bank {
+      min-height: 128px;
+      margin-bottom: 20px;
+      background: #ffe9e2;
+      border: 2px solid #ffd0c7;
+    }
+
+    .word-tile {
+      position: relative;
+      min-width: 76px;
+      min-height: 68px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 13px;
+      color: var(--ink);
+      background: white;
+      border: 2px solid #e8c7c0;
+      border-radius: 15px;
+      box-shadow: 0 5px 12px rgba(95, 47, 47, .10);
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .word-tile:active { cursor: grabbing; }
+    .word-tile:focus-visible { outline: 3px solid rgba(237,106,95,.34); outline-offset: 2px; }
+    .word-tile .hanzi-stack .hanzi { font-size: 20px; }
+    .word-tile .hanzi-stack .pinyin { font-size: 11px; }
+    .word-tile.locked { cursor: default; }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      margin: 0;
+      pointer-events: none;
+      opacity: .93;
+      transform: translate(-50%, -50%) rotate(2deg) scale(1.04);
+      box-shadow: 0 18px 34px rgba(77, 33, 33, .25);
+    }
+
+    .correct-sentence {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .correct-sentence .hanzi-stack {
+      padding: 7px 10px;
+      background: rgba(255,255,255,.72);
+      border-radius: 10px;
+    }
+
+    .correct-sentence .hanzi-stack .hanzi { font-size: 18px; }
+    .correct-sentence .hanzi-stack .pinyin { font-size: 10px; }
+
+    .result-card {
+      width: min(720px, 100%);
+      margin: 6vh auto 0;
+      padding: clamp(30px, 7vw, 62px);
+      text-align: center;
+    }
+
+    .score-ring {
+      width: 174px;
+      height: 174px;
+      display: grid;
+      place-items: center;
+      margin: 18px auto 24px;
+      background: conic-gradient(var(--green) var(--score-angle, 0deg), #f3dcd6 0);
+      border-radius: 50%;
+      box-shadow: 0 16px 30px rgba(82, 43, 43, .14);
+    }
+
+    .score-ring::before {
+      content: "";
+      position: absolute;
+      width: 138px;
+      height: 138px;
+      background: var(--cream);
+      border-radius: 50%;
+    }
+
+    .score-number { position: relative; font-size: 45px; font-weight: 950; letter-spacing: -.04em; }
+    .score-number small { font-size: 18px; }
+
+    .result-card h2 { margin-bottom: 8px; font-size: clamp(30px, 6vw, 46px); }
+    .result-message { margin-bottom: 24px; color: var(--muted); font-size: 18px; }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 26px 0;
+    }
+
+    .stat {
+      padding: 16px 10px;
+      background: #fff0eb;
+      border-radius: 16px;
+    }
+
+    .stat strong { display: block; margin-bottom: 3px; font-size: 22px; }
+    .stat span { color: var(--muted); font-size: 12px; font-weight: 750; text-transform: uppercase; }
+
+    @media (max-width: 650px) {
+      .app { width: min(100% - 18px, 980px); }
+      .cover-card, .game-card, .result-card { border-radius: 23px; }
+      .mode-grid, .options-grid { grid-template-columns: 1fr; }
+      .mode-button { min-height: 94px; }
+      .game-card { min-height: calc(100vh - 105px); padding: 22px 16px; }
+      .vocab-prompt { min-height: 148px; }
+      .drop-zone, .tile-bank { gap: 8px; padding: 10px; }
+      .word-tile { min-width: 68px; min-height: 64px; padding: 8px 10px; }
+      .word-tile .hanzi-stack .hanzi { font-size: 18px; }
+      .actions { position: sticky; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 5; }
+      .actions .primary-button { width: 100%; }
+      .result-stats { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="coverScreen" class="screen active cover" aria-labelledby="welcomeTitle">
+      <div class="cover-card">
+        <div class="coral-mark" aria-hidden="true">J</div>
+        <h1 id="welcomeTitle">Welcome, Joey!</h1>
+        <p class="cover-copy">Ready for a Chinese challenge? Choose the full journey or jump straight to grammar.</p>
+        <div class="mode-grid">
+          <button id="fullModeButton" class="mode-button" type="button">
+            <strong>Full Challenge</strong>
+            <span>81 vocabulary questions + 60 grammar puzzles</span>
+          </button>
+          <button id="grammarModeButton" class="mode-button" type="button">
+            <strong>Grammar Only</strong>
+            <span>20 grammar patterns, with 3 puzzles for each pattern</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen" aria-live="polite">
+      <div class="topbar">
+        <div id="stagePill" class="stage-pill">Vocabulary</div>
+        <div id="scorePill" class="score-pill">Score 0</div>
+      </div>
+      <div class="progress-shell" aria-label="Quiz progress">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div id="gameCard" class="game-card"></div>
+    </section>
+
+    <section id="resultScreen" class="screen">
+      <div class="result-card">
+        <div class="eyebrow">Challenge complete</div>
+        <h2>Great work, Joey!</h2>
+        <div id="scoreRing" class="score-ring">
+          <div id="finalScore" class="score-number">0<small>/100</small></div>
+        </div>
+        <p id="resultMessage" class="result-message"></p>
+        <div class="result-stats">
+          <div class="stat"><strong id="correctStat">0</strong><span>Correct</span></div>
+          <div class="stat"><strong id="questionStat">0</strong><span>Questions</span></div>
+          <div class="stat"><strong id="accuracyStat">0%</strong><span>Accuracy</span></div>
+        </div>
+        <button id="restartButton" class="primary-button" type="button">Back to Start</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const vocabulary = [
+      {h:"你好",p:"nǐ hǎo",e:"hello",l:1},
+      {h:"我",p:"wǒ",e:"I; me",l:1},
+      {h:"李大文",p:"Lǐ Dàwén",e:"Devin Li",l:1},
+      {h:"叫",p:"jiào",e:"to be called; to call",l:1},
+      {h:"是",p:"shì",e:"to be",l:1},
+      {h:"他",p:"tā",e:"he; him",l:1},
+      {h:"陳心美",p:"Chén Xīnměi",e:"May Chen",l:1},
+      {h:"什麼",p:"shénme",e:"what",l:1},
+      {h:"林東明",p:"Lín Dōngmíng",e:"Tony Lin",l:1},
+      {h:"名字",p:"míngzi",e:"name",l:1},
+      {h:"王",p:"Wáng",e:"Wang; a surname",l:2},
+      {h:"有",p:"yǒu",e:"to have; there is or are",l:2},
+      {h:"和",p:"hàn",e:"and; with",l:2},
+      {h:"人",p:"rén",e:"person; people",l:2},
+      {h:"媽媽",p:"māma",e:"mom",l:2},
+      {h:"幾",p:"jǐ",e:"how many",l:2},
+      {h:"呢",p:"ne",e:"question particle",l:2},
+      {h:"老師",p:"lǎoshī",e:"teacher",l:2},
+      {h:"家",p:"jiā",e:"family; home",l:2},
+      {h:"哥哥",p:"gēge",e:"older brother",l:2},
+      {h:"五",p:"wǔ",e:"five",l:2},
+      {h:"弟弟",p:"dìdi",e:"younger brother",l:2},
+      {h:"個",p:"ge",e:"general measure word",l:2},
+      {h:"四",p:"sì",e:"four",l:2},
+      {h:"三",p:"sān",e:"three",l:2},
+      {h:"爸爸",p:"bàba",e:"dad",l:2},
+      {h:"妹妹",p:"mèimei",e:"younger sister",l:2},
+      {h:"姐姐",p:"jiějie",e:"older sister",l:2},
+      {h:"八",p:"bā",e:"eight",l:3},
+      {h:"班",p:"bān",e:"class",l:3},
+      {h:"九",p:"jiǔ",e:"nine",l:3},
+      {h:"兩",p:"liǎng",e:"two",l:3},
+      {h:"六",p:"liù",e:"six",l:3},
+      {h:"男生",p:"nánshēng",e:"boy; male student",l:3},
+      {h:"你們",p:"nǐmen",e:"you; plural",l:3},
+      {h:"女生",p:"nǚshēng",e:"girl; female student",l:3},
+      {h:"七",p:"qī",e:"seven",l:3},
+      {h:"十",p:"shí",e:"ten",l:3},
+      {h:"同學",p:"tóngxué",e:"classmate",l:3},
+      {h:"我們",p:"wǒmen",e:"we; us",l:3},
+      {h:"也",p:"yě",e:"also",l:3},
+      {h:"吃",p:"chī",e:"to eat",l:4},
+      {h:"果汁",p:"guǒzhī",e:"juice",l:4},
+      {h:"還要",p:"hái yào",e:"also want",l:4},
+      {h:"還有",p:"hái yǒu",e:"also have; in addition",l:4},
+      {h:"喝",p:"hē",e:"to drink",l:4},
+      {h:"今天",p:"jīntiān",e:"today",l:4},
+      {h:"蘋果",p:"píngguǒ",e:"apple",l:4},
+      {h:"來",p:"lái",e:"to come",l:4},
+      {h:"麵包",p:"miànbāo",e:"bread",l:4},
+      {h:"牛奶",p:"niúnǎi",e:"milk",l:4},
+      {h:"水果",p:"shuǐguǒ",e:"fruit",l:4},
+      {h:"香蕉",p:"xiāngjiāo",e:"banana",l:4},
+      {h:"晚飯",p:"wǎnfàn",e:"dinner",l:4},
+      {h:"午飯",p:"wǔfàn",e:"lunch",l:4},
+      {h:"早飯",p:"zǎofàn",e:"breakfast",l:4},
+      {h:"冬天",p:"dōngtiān",e:"winter",l:5},
+      {h:"很",p:"hěn",e:"very",l:5},
+      {h:"覺得",p:"juéde",e:"to think; to feel",l:5},
+      {h:"可是",p:"kěshì",e:"but; however",l:5},
+      {h:"冷",p:"lěng",e:"cold",l:5},
+      {h:"熱",p:"rè",e:"hot",l:5},
+      {h:"太……了",p:"tài…le",e:"too…",l:5},
+      {h:"喜歡",p:"xǐhuān",e:"to like",l:5},
+      {h:"夏天",p:"xiàtiān",e:"summer",l:5},
+      {h:"有一點",p:"yǒu yìdiǎn",e:"a little",l:5},
+      {h:"蛋糕",p:"dàn gāo",e:"cake",l:6},
+      {h:"到",p:"dào",e:"to; until; arrive",l:6},
+      {h:"的",p:"de",e:"possessive particle",l:6},
+      {h:"二十八",p:"èrshíbā",e:"twenty-eight",l:6},
+      {h:"好",p:"hǎo",e:"good; fine; okay",l:6},
+      {h:"號",p:"hào",e:"day of the month",l:6},
+      {h:"快",p:"kuài",e:"nearly; soon",l:6},
+      {h:"禮物",p:"lǐwù",e:"gift",l:6},
+      {h:"漫畫",p:"mànhuà",e:"comic",l:6},
+      {h:"三十",p:"sānshí",e:"thirty",l:6},
+      {h:"生日",p:"shēngrì",e:"birthday",l:6},
+      {h:"十一",p:"shíyī",e:"eleven",l:6},
+      {h:"書",p:"shū",e:"book",l:6},
+      {h:"玩具",p:"wánjù",e:"toy",l:6},
+      {h:"月",p:"yuè",e:"month",l:6}
+    ];
+
+    const W = (h, p) => [h, p];
+    const G = (en, answer, distractors) => ({ en, answer, distractors });
+
+    const grammarPatterns = [
+      { lesson:1, h:"是", p:"shì", meaning:"to be", questions:[
+        G("I am Devin Li.", [W("我","wǒ"),W("是","shì"),W("李大文。","Lǐ Dàwén")], [W("叫","jiào"),W("他","tā")]),
+        G("He is Tony Lin.", [W("他","tā"),W("是","shì"),W("林東明。","Lín Dōngmíng")], [W("我","wǒ"),W("名字","míngzi")]),
+        G("She is May Chen.", [W("她","tā"),W("是","shì"),W("陳心美。","Chén Xīnměi")], [W("他","tā"),W("叫","jiào")])
+      ]},
+      { lesson:1, h:"叫／叫什麼名字", p:"jiào / jiào shénme míngzi", meaning:"to be called / ask a name", questions:[
+        G("My name is May Chen.", [W("我","wǒ"),W("叫","jiào"),W("陳心美。","Chén Xīnměi")], [W("是","shì"),W("他","tā")]),
+        G("What is his name?", [W("他","tā"),W("叫","jiào"),W("什麼","shénme"),W("名字？","míngzi")], [W("是","shì"),W("我","wǒ")]),
+        G("What is your name?", [W("你","nǐ"),W("叫","jiào"),W("什麼","shénme"),W("名字？","míngzi")], [W("他","tā"),W("有","yǒu")])
+      ]},
+
+      { lesson:2, h:"有幾個", p:"yǒu jǐ ge", meaning:"how many are there", questions:[
+        G("How many people are in your family?", [W("你家","nǐ jiā"),W("有","yǒu"),W("幾","jǐ"),W("個","ge"),W("人？","rén")], [W("呢","ne"),W("老師","lǎoshī")]),
+        G("How many older brothers do you have?", [W("你","nǐ"),W("有","yǒu"),W("幾","jǐ"),W("個","ge"),W("哥哥？","gēge")], [W("弟弟","dìdi"),W("和","hàn")]),
+        G("How many younger sisters does she have?", [W("她","tā"),W("有","yǒu"),W("幾","jǐ"),W("個","ge"),W("妹妹？","mèimei")], [W("姐姐","jiějie"),W("是","shì")])
+      ]},
+      { lesson:2, h:"和", p:"hàn", meaning:"and / with", questions:[
+        G("My family has Dad, Mom, and me.", [W("我家","wǒ jiā"),W("有","yǒu"),W("爸爸、","bàba"),W("媽媽","māma"),W("和","hàn"),W("我。","wǒ")], [W("哥哥","gēge"),W("呢","ne")]),
+        G("He has an older brother and a younger brother.", [W("他","tā"),W("有","yǒu"),W("哥哥","gēge"),W("和","hàn"),W("弟弟。","dìdi")], [W("老師","lǎoshī"),W("也","yě")]),
+        G("May has an older sister and a younger sister.", [W("心美","Xīnměi"),W("有","yǒu"),W("姐姐","jiějie"),W("和","hàn"),W("妹妹。","mèimei")], [W("媽媽","māma"),W("呢","ne")])
+      ]},
+      { lesson:2, h:"呢", p:"ne", meaning:"and you? / what about…?", questions:[
+        G("I am Devin Li. And you?", [W("我","wǒ"),W("是","shì"),W("李大文，","Lǐ Dàwén"),W("你","nǐ"),W("呢？","ne")], [W("他","tā"),W("叫","jiào")]),
+        G("I have an older brother. What about her?", [W("我","wǒ"),W("有","yǒu"),W("哥哥，","gēge"),W("她","tā"),W("呢？","ne")], [W("和","hàn"),W("妹妹","mèimei")]),
+        G("Tony likes summer. What about May?", [W("東明","Dōngmíng"),W("喜歡","xǐhuān"),W("夏天，","xiàtiān"),W("心美","Xīnměi"),W("呢？","ne")], [W("冬天","dōngtiān"),W("可是","kěshì")])
+      ]},
+
+      { lesson:3, h:"個", p:"ge", meaning:"general measure word", questions:[
+        G("There are nine classmates in our class.", [W("我們班","wǒmen bān"),W("有","yǒu"),W("九","jiǔ"),W("個","ge"),W("同學。","tóngxué")], [W("八","bā"),W("人","rén")]),
+        G("There are six boys in your class.", [W("你們班","nǐmen bān"),W("有","yǒu"),W("六","liù"),W("個","ge"),W("男生。","nánshēng")], [W("女生","nǚshēng"),W("七","qī")]),
+        G("There are four girls in our class.", [W("我們班","wǒmen bān"),W("有","yǒu"),W("四","sì"),W("個","ge"),W("女生。","nǚshēng")], [W("五","wǔ"),W("男生","nánshēng")])
+      ]},
+      { lesson:3, h:"也", p:"yě", meaning:"also", questions:[
+        G("Our class also has ten classmates.", [W("我們班","wǒmen bān"),W("也","yě"),W("有","yǒu"),W("十","shí"),W("個","ge"),W("同學。","tóngxué")], [W("和","hàn"),W("九","jiǔ")]),
+        G("I also have an older sister.", [W("我","wǒ"),W("也","yě"),W("有","yǒu"),W("姐姐。","jiějie")], [W("呢","ne"),W("妹妹","mèimei")]),
+        G("She is also a teacher.", [W("她","tā"),W("也","yě"),W("是","shì"),W("老師。","lǎoshī")], [W("有","yǒu"),W("同學","tóngxué")])
+      ]},
+      { lesson:3, h:"兩個", p:"liǎng ge", meaning:"two + measure word", questions:[
+        G("There are two girls in our class.", [W("我們班","wǒmen bān"),W("有","yǒu"),W("兩","liǎng"),W("個","ge"),W("女生。","nǚshēng")], [W("二","èr"),W("男生","nánshēng")]),
+        G("I have two younger brothers.", [W("我","wǒ"),W("有","yǒu"),W("兩","liǎng"),W("個","ge"),W("弟弟。","dìdi")], [W("二","èr"),W("哥哥","gēge")]),
+        G("She has two older sisters.", [W("她","tā"),W("有","yǒu"),W("兩","liǎng"),W("個","ge"),W("姐姐。","jiějie")], [W("三","sān"),W("妹妹","mèimei")])
+      ]},
+
+      { lesson:4, h:"來＋動詞", p:"lái + verb", meaning:"come and do something", questions:[
+        G("Come eat breakfast.", [W("來","lái"),W("吃","chī"),W("早飯。","zǎofàn")], [W("喝","hē"),W("午飯","wǔfàn")]),
+        G("Come drink milk.", [W("來","lái"),W("喝","hē"),W("牛奶。","niúnǎi")], [W("吃","chī"),W("果汁","guǒzhī")]),
+        G("Come eat fruit.", [W("來","lái"),W("吃","chī"),W("水果。","shuǐguǒ")], [W("喝","hē"),W("麵包","miànbāo")])
+      ]},
+      { lesson:4, h:"有什麼／有＋名詞", p:"yǒu shénme / yǒu + noun", meaning:"what is there? / there is…", questions:[
+        G("What is there for breakfast today?", [W("今天","jīntiān"),W("早飯","zǎofàn"),W("有","yǒu"),W("什麼？","shénme")], [W("午飯","wǔfàn"),W("還要","hái yào")]),
+        G("What fruit is there?", [W("有","yǒu"),W("什麼","shénme"),W("水果？","shuǐguǒ")], [W("果汁","guǒzhī"),W("喝","hē")]),
+        G("There is juice.", [W("有","yǒu"),W("果汁。","guǒzhī")], [W("還有","hái yǒu"),W("牛奶","niúnǎi")])
+      ]},
+      { lesson:4, h:"有……還有……", p:"yǒu… hái yǒu…", meaning:"there is… and also…", questions:[
+        G("Breakfast has milk, bread, and fruit.", [W("早飯","zǎofàn"),W("有","yǒu"),W("牛奶、","niúnǎi"),W("麵包，","miànbāo"),W("還有","hái yǒu"),W("水果。","shuǐguǒ")], [W("果汁","guǒzhī"),W("還要","hái yào")]),
+        G("My family has Dad, Mom, and also an older brother.", [W("我家","wǒ jiā"),W("有","yǒu"),W("爸爸、","bàba"),W("媽媽，","māma"),W("還有","hái yǒu"),W("哥哥。","gēge")], [W("和","hàn"),W("妹妹","mèimei")]),
+        G("Our class has six boys and also four girls.", [W("我們班","wǒmen bān"),W("有","yǒu"),W("六","liù"),W("個","ge"),W("男生，","nánshēng"),W("還有","hái yǒu"),W("四","sì"),W("個","ge"),W("女生。","nǚshēng")], [W("也","yě"),W("兩","liǎng")])
+      ]},
+      { lesson:4, h:"還要", p:"hái yào", meaning:"also want", questions:[
+        G("I want to drink juice and also want to drink milk.", [W("我","wǒ"),W("要","yào"),W("喝","hē"),W("果汁，","guǒzhī"),W("還要","hái yào"),W("喝","hē"),W("牛奶。","niúnǎi")], [W("吃","chī"),W("麵包","miànbāo")]),
+        G("Devin wants to eat bread and also wants to eat fruit.", [W("大文","Dàwén"),W("要","yào"),W("吃","chī"),W("麵包，","miànbāo"),W("還要","hái yào"),W("吃","chī"),W("水果。","shuǐguǒ")], [W("喝","hē"),W("果汁","guǒzhī")]),
+        G("She wants to drink milk and also wants to drink juice.", [W("她","tā"),W("要","yào"),W("喝","hē"),W("牛奶，","niúnǎi"),W("還要","hái yào"),W("喝","hē"),W("果汁。","guǒzhī")], [W("吃","chī"),W("香蕉","xiāngjiāo")])
+      ]},
+
+      { lesson:5, h:"很", p:"hěn", meaning:"very", questions:[
+        G("Today is very hot.", [W("今天","jīntiān"),W("很","hěn"),W("熱。","rè")], [W("冷","lěng"),W("可是","kěshì")]),
+        G("Winter is very cold.", [W("冬天","dōngtiān"),W("很","hěn"),W("冷。","lěng")], [W("熱","rè"),W("夏天","xiàtiān")]),
+        G("Summer is very hot.", [W("夏天","xiàtiān"),W("很","hěn"),W("熱。","rè")], [W("冷","lěng"),W("冬天","dōngtiān")])
+      ]},
+      { lesson:5, h:"有一點", p:"yǒu yìdiǎn", meaning:"a little", questions:[
+        G("Today is a little cold.", [W("今天","jīntiān"),W("有一點","yǒu yìdiǎn"),W("冷。","lěng")], [W("很","hěn"),W("熱","rè")]),
+        G("Summer is a little hot.", [W("夏天","xiàtiān"),W("有一點","yǒu yìdiǎn"),W("熱。","rè")], [W("太","tài"),W("冷","lěng")]),
+        G("The milk is a little cold.", [W("牛奶","niúnǎi"),W("有一點","yǒu yìdiǎn"),W("冷。","lěng")], [W("果汁","guǒzhī"),W("很","hěn")])
+      ]},
+      { lesson:5, h:"太……了", p:"tài…le", meaning:"too…", questions:[
+        G("Summer is too hot.", [W("夏天","xiàtiān"),W("太","tài"),W("熱","rè"),W("了。","le")], [W("很","hěn"),W("冷","lěng")]),
+        G("Winter is too cold.", [W("冬天","dōngtiān"),W("太","tài"),W("冷","lěng"),W("了。","le")], [W("有一點","yǒu yìdiǎn"),W("熱","rè")]),
+        G("The milk is too cold.", [W("牛奶","niúnǎi"),W("太","tài"),W("冷","lěng"),W("了。","le")], [W("果汁","guǒzhī"),W("很","hěn")])
+      ]},
+      { lesson:5, h:"可是", p:"kěshì", meaning:"but / however", questions:[
+        G("I like summer, but summer is too hot.", [W("我","wǒ"),W("喜歡","xǐhuān"),W("夏天，","xiàtiān"),W("可是","kěshì"),W("夏天","xiàtiān"),W("太","tài"),W("熱","rè"),W("了。","le")], [W("冬天","dōngtiān"),W("有一點","yǒu yìdiǎn")]),
+        G("She likes winter, but winter is too cold.", [W("她","tā"),W("喜歡","xǐhuān"),W("冬天，","dōngtiān"),W("可是","kěshì"),W("冬天","dōngtiān"),W("太","tài"),W("冷","lěng"),W("了。","le")], [W("夏天","xiàtiān"),W("很","hěn")]),
+        G("Today is cold, but I like winter.", [W("今天","jīntiān"),W("很","hěn"),W("冷，","lěng"),W("可是","kěshì"),W("我","wǒ"),W("喜歡","xǐhuān"),W("冬天。","dōngtiān")], [W("夏天","xiàtiān"),W("熱","rè")])
+      ]},
+
+      { lesson:6, h:"的", p:"de", meaning:"possessive particle", questions:[
+        G("My birthday is in November.", [W("我","wǒ"),W("的","de"),W("生日","shēngrì"),W("是","shì"),W("十一","shíyī"),W("月。","yuè")], [W("號","hào"),W("你","nǐ")]),
+        G("Devin's gift is a book.", [W("大文","Dàwén"),W("的","de"),W("禮物","lǐwù"),W("是","shì"),W("書。","shū")], [W("玩具","wánjù"),W("有","yǒu")]),
+        G("Her toy is a gift.", [W("她","tā"),W("的","de"),W("玩具","wánjù"),W("是","shì"),W("禮物。","lǐwù")], [W("書","shū"),W("我","wǒ")])
+      ]},
+      { lesson:6, h:"快到了", p:"kuài dào le", meaning:"is coming soon", questions:[
+        G("My birthday is coming soon.", [W("我","wǒ"),W("的","de"),W("生日","shēngrì"),W("快","kuài"),W("到","dào"),W("了。","le")], [W("月","yuè"),W("號","hào")]),
+        G("Summer is almost here.", [W("夏天","xiàtiān"),W("快","kuài"),W("到","dào"),W("了。","le")], [W("冬天","dōngtiān"),W("很","hěn")]),
+        G("Winter is almost here.", [W("冬天","dōngtiān"),W("快","kuài"),W("到","dào"),W("了。","le")], [W("夏天","xiàtiān"),W("冷","lěng")])
+      ]},
+      { lesson:6, h:"好不好", p:"hǎo bù hǎo", meaning:"okay? / all right?", questions:[
+        G("Come eat cake, okay?", [W("來","lái"),W("吃","chī"),W("蛋糕，","dàn gāo"),W("好不好？","hǎo bù hǎo")], [W("喝","hē"),W("書","shū")]),
+        G("Come drink juice, okay?", [W("來","lái"),W("喝","hē"),W("果汁，","guǒzhī"),W("好不好？","hǎo bù hǎo")], [W("吃","chī"),W("禮物","lǐwù")]),
+        G("Come to my home, okay?", [W("來","lái"),W("我家，","wǒ jiā"),W("好不好？","hǎo bù hǎo")], [W("你家","nǐ jiā"),W("生日","shēngrì")])
+      ]},
+      { lesson:6, h:"幾月幾號", p:"jǐ yuè jǐ hào", meaning:"what month and day", questions:[
+        G("What is the date of your birthday?", [W("你","nǐ"),W("的","de"),W("生日","shēngrì"),W("是","shì"),W("幾","jǐ"),W("月","yuè"),W("幾","jǐ"),W("號？","hào")], [W("快","kuài"),W("三十","sānshí")]),
+        G("What is today's date?", [W("今天","jīntiān"),W("是","shì"),W("幾","jǐ"),W("月","yuè"),W("幾","jǐ"),W("號？","hào")], [W("生日","shēngrì"),W("十一","shíyī")]),
+        G("What is the date of her birthday?", [W("她","tā"),W("的","de"),W("生日","shēngrì"),W("是","shì"),W("幾","jǐ"),W("月","yuè"),W("幾","jǐ"),W("號？","hào")], [W("我","wǒ"),W("二十八","èrshíbā")])
+      ]}
+    ];
+
+    const screens = {
+      cover: document.getElementById("coverScreen"),
+      game: document.getElementById("gameScreen"),
+      result: document.getElementById("resultScreen")
+    };
+
+    const gameCard = document.getElementById("gameCard");
+    const stagePill = document.getElementById("stagePill");
+    const scorePill = document.getElementById("scorePill");
+    const progressBar = document.getElementById("progressBar");
+
+    const state = {
+      mode: "full",
+      stage: "vocabulary",
+      vocabOrder: [],
+      grammarOrder: [],
+      vocabIndex: 0,
+      grammarIndex: 0,
+      correct: 0,
+      vocabCorrect: 0,
+      grammarCorrect: 0,
+      answered: false,
+      locked: false,
+      drag: null,
+      suppressClickUntil: 0
+    };
+
+    function shuffle(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function stackMarkup(h, p) {
+      return `<span class="hanzi-stack"><span class="hanzi">${h}</span><span class="pinyin">${p}</span></span>`;
+    }
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([key, el]) => el.classList.toggle("active", key === name));
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function flattenGrammar() {
+      return grammarPatterns.flatMap((pattern, patternIndex) =>
+        pattern.questions.map((question, questionIndex) => ({
+          ...question,
+          lesson: pattern.lesson,
+          focusH: pattern.h,
+          focusP: pattern.p,
+          focusMeaning: pattern.meaning,
+          patternIndex,
+          questionIndex
+        }))
+      );
+    }
+
+    function startGame(mode) {
+      state.mode = mode;
+      state.stage = mode === "full" ? "vocabulary" : "grammar";
+      state.vocabOrder = shuffle(vocabulary);
+      state.grammarOrder = shuffle(flattenGrammar());
+      state.vocabIndex = 0;
+      state.grammarIndex = 0;
+      state.correct = 0;
+      state.vocabCorrect = 0;
+      state.grammarCorrect = 0;
+      state.answered = false;
+      state.locked = false;
+      showScreen("game");
+      renderCurrent();
+    }
+
+    function totalQuestions() {
+      return state.mode === "full" ? vocabulary.length + state.grammarOrder.length : state.grammarOrder.length;
+    }
+
+    function completedQuestions() {
+      if (state.mode === "full") {
+        return state.stage === "vocabulary" ? state.vocabIndex : vocabulary.length + state.grammarIndex;
+      }
+      return state.grammarIndex;
+    }
+
+    function updateHeader() {
+      const total = totalQuestions();
+      const done = completedQuestions();
+      const displayNumber = Math.min(done + 1, total);
+      const attempted = done + (state.answered ? 1 : 0);
+      const liveScore = attempted ? Math.round((state.correct / attempted) * 100) : 0;
+      stagePill.textContent = state.stage === "vocabulary" ? `Vocabulary · ${displayNumber}/${total}` : `Grammar · ${displayNumber}/${total}`;
+      scorePill.textContent = `Score ${liveScore}`;
+      progressBar.style.width = `${(done / total) * 100}%`;
+    }
+
+    function renderCurrent() {
+      state.answered = false;
+      state.locked = false;
+      updateHeader();
+      if (state.stage === "vocabulary") renderVocabulary();
+      else renderGrammar();
+    }
+
+    function makeVocabOptions(current) {
+      const candidates = shuffle(vocabulary.filter(item => item.e !== current.e));
+      return shuffle([current, ...candidates.slice(0, 3)]);
+    }
+
+    function renderVocabulary() {
+      const current = state.vocabOrder[state.vocabIndex];
+      const options = makeVocabOptions(current);
+      gameCard.innerHTML = `
+        <div class="eyebrow">Lesson ${current.l} · Vocabulary</div>
+        <h2 class="question-title">Choose the correct English meaning.</h2>
+        <div class="vocab-prompt">${stackMarkup(current.h, current.p)}</div>
+        <div class="options-grid">
+          ${options.map((option, i) => `<button class="answer-option" type="button" data-option="${i}" data-correct="${option.e === current.e}">${option.e}</button>`).join("")}
+        </div>
+        <div id="feedback" class="feedback" role="status"></div>
+        <div class="actions"><button id="nextButton" class="primary-button" type="button" disabled>Next</button></div>
+      `;
+
+      gameCard.querySelectorAll(".answer-option").forEach(button => {
+        button.addEventListener("click", () => answerVocabulary(button, current));
+      });
+      document.getElementById("nextButton").addEventListener("click", nextQuestion);
+    }
+
+    function answerVocabulary(selected, current) {
+      if (state.answered) return;
+      state.answered = true;
+      const isCorrect = selected.dataset.correct === "true";
+      const feedback = document.getElementById("feedback");
+      gameCard.querySelectorAll(".answer-option").forEach(button => {
+        button.disabled = true;
+        if (button.dataset.correct === "true") button.classList.add("correct");
+      });
+
+      if (isCorrect) {
+        state.correct++;
+        state.vocabCorrect++;
+        feedback.className = "feedback visible good";
+        feedback.textContent = "Correct!";
+      } else {
+        selected.classList.add("wrong");
+        feedback.className = "feedback visible bad";
+        feedback.innerHTML = `Not quite. Correct answer: <strong>${current.e}</strong>`;
+      }
+      document.getElementById("nextButton").disabled = false;
+      updateHeader();
+    }
+
+    function createTile(word, index, isCorrect) {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "word-tile";
+      tile.dataset.correctIndex = isCorrect ? String(index) : "x";
+      tile.innerHTML = stackMarkup(word[0], word[1]);
+      tile.setAttribute("aria-label", `${word[0]}, ${word[1]}`);
+      tile.addEventListener("click", handleTileClick);
+      tile.addEventListener("keydown", event => {
+        if ((event.key === "Enter" || event.key === " ") && !state.locked) {
+          event.preventDefault();
+          moveTileToOtherZone(tile);
+        }
+      });
+      tile.addEventListener("pointerdown", beginPointerDrag);
+      return tile;
+    }
+
+    function renderGrammar() {
+      const current = state.grammarOrder[state.grammarIndex];
+      gameCard.innerHTML = `
+        <div class="grammar-meta">
+          <div class="eyebrow" style="margin:0">Lesson ${current.lesson} · Grammar</div>
+          <div class="focus-chip">
+            ${stackMarkup(current.focusH, current.focusP)}
+            <span class="focus-meaning">${current.focusMeaning}</span>
+          </div>
+        </div>
+        <h2 class="question-title">Build the Chinese sentence.</h2>
+        <div class="english-prompt">${current.en}</div>
+        <p class="instruction">Drag the tiles into the answer box. On phones, you can also tap a tile to move it.</p>
+        <div id="answerZone" class="drop-zone" aria-label="Answer area"></div>
+        <div id="tileBank" class="tile-bank" aria-label="Word tile bank"></div>
+        <div id="feedback" class="feedback" role="status"></div>
+        <div class="actions">
+          <button id="checkButton" class="primary-button" type="button">Check Answer</button>
+          <button id="nextButton" class="primary-button" type="button" hidden>Next</button>
+        </div>
+      `;
+
+      const allTiles = [
+        ...current.answer.map((word, index) => ({ word, index, correct: true })),
+        ...current.distractors.map((word, index) => ({ word, index: index + current.answer.length, correct: false }))
+      ];
+      const bank = document.getElementById("tileBank");
+      shuffle(allTiles).forEach(item => bank.appendChild(createTile(item.word, item.index, item.correct)));
+
+      document.getElementById("checkButton").addEventListener("click", () => checkGrammar(current));
+      document.getElementById("nextButton").addEventListener("click", nextQuestion);
+    }
+
+    function handleTileClick(event) {
+      if (state.locked || state.drag?.didDrag || Date.now() < state.suppressClickUntil) return;
+      moveTileToOtherZone(event.currentTarget);
+    }
+
+    function moveTileToOtherZone(tile) {
+      if (state.locked) return;
+      const answer = document.getElementById("answerZone");
+      const bank = document.getElementById("tileBank");
+      (tile.parentElement === bank ? answer : bank).appendChild(tile);
+    }
+
+    function beginPointerDrag(event) {
+      if (state.locked || event.button > 0) return;
+      const tile = event.currentTarget;
+      state.drag = {
+        tile,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        didDrag: false,
+        ghost: null
+      };
+      tile.setPointerCapture(event.pointerId);
+      tile.addEventListener("pointermove", movePointerDrag);
+      tile.addEventListener("pointerup", endPointerDrag, { once: true });
+      tile.addEventListener("pointercancel", cancelPointerDrag, { once: true });
+    }
+
+    function movePointerDrag(event) {
+      const drag = state.drag;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+      if (!drag.didDrag && distance < 8) return;
+      event.preventDefault();
+      if (!drag.didDrag) {
+        drag.didDrag = true;
+        drag.ghost = drag.tile.cloneNode(true);
+        drag.ghost.classList.add("drag-ghost");
+        drag.ghost.removeAttribute("id");
+        document.body.appendChild(drag.ghost);
+        drag.tile.style.opacity = ".28";
+      }
+      drag.ghost.style.left = `${event.clientX}px`;
+      drag.ghost.style.top = `${event.clientY}px`;
+    }
+
+    function endPointerDrag(event) {
+      const drag = state.drag;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      if (drag.didDrag) {
+        event.preventDefault();
+        const target = document.elementFromPoint(event.clientX, event.clientY);
+        const container = target?.closest(".drop-zone, .tile-bank");
+        if (container) insertTileAtPoint(container, drag.tile, event.clientX, event.clientY);
+      }
+      cleanupPointerDrag();
+    }
+
+    function cancelPointerDrag() { cleanupPointerDrag(); }
+
+    function cleanupPointerDrag() {
+      const drag = state.drag;
+      if (!drag) return;
+      drag.tile.style.opacity = "";
+      drag.tile.removeEventListener("pointermove", movePointerDrag);
+      drag.ghost?.remove();
+      const dragged = drag.didDrag;
+      state.drag = null;
+      if (dragged) state.suppressClickUntil = Date.now() + 250;
+    }
+
+    function insertTileAtPoint(container, tile, x, y) {
+      const candidates = [...container.querySelectorAll(".word-tile")].filter(item => item !== tile);
+      const target = candidates.find(item => {
+        const rect = item.getBoundingClientRect();
+        return y < rect.bottom && (y < rect.top + rect.height / 2 || x < rect.left + rect.width / 2);
+      });
+      if (target) container.insertBefore(tile, target);
+      else container.appendChild(tile);
+    }
+
+    function checkGrammar(current) {
+      if (state.answered) return;
+      state.answered = true;
+      state.locked = true;
+      const answerZone = document.getElementById("answerZone");
+      const placed = [...answerZone.querySelectorAll(".word-tile")];
+      const isCorrect = placed.length === current.answer.length && placed.every((tile, index) => tile.dataset.correctIndex === String(index));
+      const feedback = document.getElementById("feedback");
+
+      document.querySelectorAll(".word-tile").forEach(tile => tile.classList.add("locked"));
+      if (isCorrect) {
+        state.correct++;
+        state.grammarCorrect++;
+        answerZone.classList.add("correct-zone");
+        feedback.className = "feedback visible good";
+        feedback.textContent = "Correct! Great sentence.";
+      } else {
+        answerZone.classList.add("wrong-zone");
+        feedback.className = "feedback visible bad";
+        feedback.innerHTML = `<strong>Not quite. Correct answer:</strong><div class="correct-sentence">${current.answer.map(word => stackMarkup(word[0], word[1])).join("")}</div>`;
+      }
+
+      document.getElementById("checkButton").hidden = true;
+      document.getElementById("nextButton").hidden = false;
+      updateHeader();
+    }
+
+    function nextQuestion() {
+      if (!state.answered) return;
+      if (state.stage === "vocabulary") {
+        state.vocabIndex++;
+        if (state.vocabIndex >= state.vocabOrder.length) {
+          state.stage = "grammar";
+          state.grammarIndex = 0;
+        }
+      } else {
+        state.grammarIndex++;
+        if (state.grammarIndex >= state.grammarOrder.length) {
+          finishGame();
+          return;
+        }
+      }
+      renderCurrent();
+    }
+
+    function finishGame() {
+      const total = totalQuestions();
+      const score = Math.round((state.correct / total) * 100);
+      const accuracy = Math.round((state.correct / total) * 100);
+      let message = "Every question you finish makes the next one easier.";
+      if (score >= 90) message = "Outstanding! You have a strong command of these lessons.";
+      else if (score >= 75) message = "Nice work! A short review will make these patterns even stronger.";
+      else if (score >= 60) message = "Good effort! Review the red answers, then try again.";
+
+      document.getElementById("finalScore").innerHTML = `${score}<small>/100</small>`;
+      document.getElementById("scoreRing").style.setProperty("--score-angle", `${score * 3.6}deg`);
+      document.getElementById("resultMessage").textContent = message;
+      document.getElementById("correctStat").textContent = state.correct;
+      document.getElementById("questionStat").textContent = total;
+      document.getElementById("accuracyStat").textContent = `${accuracy}%`;
+      progressBar.style.width = "100%";
+      showScreen("result");
+    }
+
+    document.getElementById("fullModeButton").addEventListener("click", () => startGame("full"));
+    document.getElementById("grammarModeButton").addEventListener("click", () => startGame("grammar"));
+    document.getElementById("restartButton").addEventListener("click", () => showScreen("cover"));
+
+    console.assert(vocabulary.length === 81, `Expected 81 vocabulary items, found ${vocabulary.length}`);
+    console.assert(grammarPatterns.length === 20, `Expected 20 grammar patterns, found ${grammarPatterns.length}`);
+    console.assert(flattenGrammar().length === 60, `Expected 60 grammar questions, found ${flattenGrammar().length}`);
+    console.assert(grammarPatterns.every(pattern => pattern.questions.length === 3), "Every grammar pattern must have exactly 3 questions.");
+    console.assert(grammarPatterns.every(pattern => pattern.questions.every(q => q.distractors.length === 2)), "Every grammar question must have exactly 2 distractor tiles.");
+  </script>
+</body>
+</html>
